@@ -13,6 +13,7 @@ const FILTERS: { status?: AccountStatus; label: string }[] = [
   { label: "Tous" },
   { status: "ACTIVE", label: "Actifs" },
   { status: "SUSPENDED", label: "Suspendus" },
+  { status: "CLOSED", label: "Fermés" },
 ];
 
 export function AccountsView() {

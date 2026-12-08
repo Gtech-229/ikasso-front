@@ -2,7 +2,9 @@ import { z } from "zod";
 import { apiFetch } from "./client";
 import { paginatedSchema } from "./pagination";
 
-export const ACCOUNT_STATUSES = ["ACTIVE", "SUSPENDED"] as const;
+// CLOSED: the store's manager removed the customer (zero balance, history kept);
+// no admin action applies to it.
+export const ACCOUNT_STATUSES = ["ACTIVE", "SUSPENDED", "CLOSED"] as const;
 export const accountStatusSchema = z.enum(ACCOUNT_STATUSES);
 export type AccountStatus = z.infer<typeof accountStatusSchema>;
 
@@ -28,6 +30,7 @@ export const ACCOUNTS_PAGE_SIZE = 20;
 export const ACCOUNT_STATUS_LABELS: Record<AccountStatus, string> = {
   ACTIVE: "Actif",
   SUSPENDED: "Suspendu",
+  CLOSED: "Fermé",
 };
 
 export interface AccountsListParams {

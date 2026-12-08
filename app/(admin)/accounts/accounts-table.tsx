@@ -108,7 +108,8 @@ export function AccountsTable({ params }: { params: AccountsListParams }) {
                     <Status account={account} />
                   </TableCell>
                   <TableCell className="text-right">
-                    {canManage && (
+                    {/* No admin action on a closed account (the API has none). */}
+                    {canManage && account.status !== "CLOSED" && (
                       <Button
                         variant={account.status === "ACTIVE" ? "secondary" : "action"}
                         onClick={() => setActing(account)}
@@ -139,6 +140,9 @@ export function AccountsTable({ params }: { params: AccountsListParams }) {
 
 function Status({ account }: { account: Account }) {
   if (account.status === "ACTIVE") return <StatusPill tone="success">{ACCOUNT_STATUS_LABELS.ACTIVE}</StatusPill>;
+  // The admin API gives no closing date or reason; statusChangedAt and
+  // statusReason describe suspensions, so they are not shown here.
+  if (account.status === "CLOSED") return <StatusPill tone="muted">{ACCOUNT_STATUS_LABELS.CLOSED}</StatusPill>;
   return (
     <div className="flex max-w-xs flex-col items-start gap-1">
       <StatusPill tone="danger">{ACCOUNT_STATUS_LABELS.SUSPENDED}</StatusPill>
