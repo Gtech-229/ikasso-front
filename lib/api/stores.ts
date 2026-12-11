@@ -250,6 +250,41 @@ export function bulkStoreAction(action: BulkStoreAction, ids: string[], reason?:
   });
 }
 
+/** What `access-reset` returns: never a phone, key or token. */
+export const managerAccessResetSchema = z.object({
+  firstName: z.string(),
+  lastName: z.string(),
+  resetAt: z.string(),
+  sessionsRevoked: z.number().int().nonnegative(),
+  devicesUntrusted: z.number().int().nonnegative(),
+  securityQuestionsCleared: z.boolean(),
+});
+export type ManagerAccessReset = z.infer<typeof managerAccessResetSchema>;
+
+export type ManagerAccessResetBody = {
+  /** The admin re-confirms with their own password (401 INVALID_CREDENTIALS, counted toward lockout). */
+  currentPassword: string;
+  reason: string;
+  clearSecurityQuestions: boolean;
+};
+
+/**
+ * Resets a store manager's access (guard `managers.access-reset`): PIN cleared,
+ * every session closed and every device forgotten, in all stores; security
+ * questions too when asked. The manager signs in again with an SMS code.
+ */
+export function resetManagerAccess(
+  storeId: string,
+  userId: string,
+  body: ManagerAccessResetBody,
+): Promise<ManagerAccessReset> {
+  return apiFetch(`${storeDetailPath(storeId)}/managers/${encodeURIComponent(userId)}/access-reset`, {
+    method: "POST",
+    body,
+    schema: managerAccessResetSchema,
+  });
+}
+
 export type StoreInfoChanges = Partial<Pick<StoreDetail, "name" | "address" | "city" | "phone" | "tradeRegister">>;
 
 /** Partial correction of the store information (guard `stores.manage`). */

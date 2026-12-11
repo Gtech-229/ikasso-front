@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { useState } from "react";
 import { Forbidden } from "@/components/forbidden";
 import { StatusPill, STORE_STATUS_TONES, SUBSCRIPTION_STATE_TONES } from "@/components/status-pill";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -22,6 +23,7 @@ import { useCurrentAdmin } from "@/lib/auth/use-current-admin";
 import { formatDate } from "@/lib/format";
 import { InformationPanel } from "./information-panel";
 import { LifecycleActions } from "./lifecycle-actions";
+import { ManagerAccessDialog } from "./manager-access-dialog";
 import { Row, Rows } from "./rows";
 import { SettingsPanel } from "./settings-panel";
 
@@ -141,22 +143,47 @@ function StoreTabs({ store }: { store: StoreDetail }) {
   );
 }
 
+type Manager = StoreDetail["managers"][number];
+
 function Managers({ store }: { store: StoreDetail }) {
+  const admin = useCurrentAdmin().data;
+  // Resetting a manager's access needs its own permission (the API's guard).
+  const canReset = !!admin && can(admin, "managers.access-reset");
+  const [resetting, setResetting] = useState<Manager | null>(null);
   return (
     <>
       {store.managers.length === 0 ? (
         <p className="text-[15px] text-muted-ink">Aucun gérant</p>
       ) : (
-        <ul className="flex flex-col gap-2 text-[15px]">
+        <ul className="flex flex-col gap-3 text-[15px]">
           {store.managers.map((manager) => (
-            <li key={manager.userId}>
-              <span className="font-semibold">
-                {manager.firstName} {manager.lastName}
-              </span>{" "}
-              · {manager.phone}
+            <li key={manager.userId} className="flex flex-wrap items-center justify-between gap-3">
+              <span>
+                <span className="font-semibold">
+                  {manager.firstName} {manager.lastName}
+                </span>{" "}
+                · {manager.phone}
+              </span>
+              {canReset && (
+                <Button
+                  variant="secondary"
+                  onClick={() => setResetting(manager)}
+                  aria-label={`Réinitialiser l’accès de ${manager.firstName} ${manager.lastName}`}
+                >
+                  Réinitialiser l’accès
+                </Button>
+              )}
             </li>
           ))}
         </ul>
+      )}
+      {resetting && (
+        <ManagerAccessDialog
+          key={resetting.userId}
+          storeId={store.id}
+          manager={resetting}
+          onClose={() => setResetting(null)}
+        />
       )}
     </>
   );

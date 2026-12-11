@@ -18,6 +18,7 @@ export const PERMISSIONS = [
   "stats.read",
   "alerts.read",
   "alerts.manage",
+  "managers.access-reset",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

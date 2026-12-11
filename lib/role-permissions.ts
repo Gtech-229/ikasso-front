@@ -6,7 +6,7 @@ import type { PermissionView, Role } from "@/lib/api/roles";
  */
 const MODULES: { label: string; prefixes: readonly string[] }[] = [
   { label: "Pays", prefixes: ["countries"] },
-  { label: "Quincailleries", prefixes: ["stores", "store-settings"] },
+  { label: "Quincailleries", prefixes: ["stores", "store-settings", "managers"] },
   { label: "Abonnements", prefixes: ["subscriptions"] },
   { label: "Comptes clients", prefixes: ["accounts"] },
   { label: "Support", prefixes: ["disputes", "alerts"] },
