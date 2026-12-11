@@ -23,7 +23,7 @@ import { useCurrentAdmin } from "@/lib/auth/use-current-admin";
 import { formatDate } from "@/lib/format";
 import { InformationPanel } from "./information-panel";
 import { LifecycleActions } from "./lifecycle-actions";
-import { ManagerAccessDialog } from "./manager-access-dialog";
+import { ManagerAccessDialog, MANAGERS_HEADING_ID } from "./manager-access-dialog";
 import { Row, Rows } from "./rows";
 import { SettingsPanel } from "./settings-panel";
 
@@ -152,6 +152,10 @@ function Managers({ store }: { store: StoreDetail }) {
   const [resetting, setResetting] = useState<Manager | null>(null);
   return (
     <>
+      {/* Focus target when a manager's line goes away (F-13). */}
+      <h2 id={MANAGERS_HEADING_ID} tabIndex={-1} className="sr-only">
+        Gérants
+      </h2>
       {store.managers.length === 0 ? (
         <p className="text-[15px] text-muted-ink">Aucun gérant</p>
       ) : (

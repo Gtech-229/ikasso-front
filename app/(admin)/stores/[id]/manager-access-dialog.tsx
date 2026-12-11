@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -34,6 +34,13 @@ const WRONG_PASSWORD = "INVALID_CREDENTIALS";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 
+/** The managers panel's heading (store-view.tsx): focus lands there when a manager's line is gone. */
+export const MANAGERS_HEADING_ID = "managers-title";
+
+function focusManagers() {
+  document.getElementById(MANAGERS_HEADING_ID)?.focus();
+}
+
 /**
  * Resets a store manager's access after their identity was checked outside the
  * app (backend feature 32). The admin's password re-confirms the action; it
@@ -57,6 +64,9 @@ export function ManagerAccessDialog({
   const [passwordError, setPasswordError] = useState<string>();
   const [result, setResult] = useState<ManagerAccessReset | null>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  // F-12: a wrong password is focused once the request has ended (the field is
+  // still disabled while TanStack Query runs onError).
+  const focusPassword = useRef(false);
 
   const mutation = useMutation({
     mutationFn: () =>
@@ -69,12 +79,19 @@ export function ManagerAccessDialog({
     onError: (error) => {
       if (isApiError(error) && error.error === WRONG_PASSWORD) {
         setPasswordError(error.message);
-        requestAnimationFrame(() => passwordRef.current?.focus());
+        focusPassword.current = true;
       }
     },
     // Never keep the password past an answer, whatever it was.
     onSettled: () => setPassword(""),
   });
+
+  const pending = mutation.isPending;
+  useEffect(() => {
+    if (pending || !focusPassword.current) return;
+    passwordRef.current?.focus();
+    focusPassword.current = false;
+  }, [pending]);
 
   const error = mutation.error;
   const wrongPassword = isApiError(error) && error.error === WRONG_PASSWORD;
@@ -93,7 +110,12 @@ export function ManagerAccessDialog({
   function close() {
     if (mutation.isPending) return;
     onClose();
-    if (gone) void queryClient.invalidateQueries({ queryKey: storeDetailQueryKey(storeId) });
+    // F-13: the reload drops this manager's line and its button; give focus a home.
+    if (gone) {
+      void queryClient
+        .invalidateQueries({ queryKey: storeDetailQueryKey(storeId) })
+        .then(() => requestAnimationFrame(focusManagers));
+    }
   }
 
   function submit() {
@@ -140,7 +162,6 @@ export function ManagerAccessDialog({
     );
   }
 
-  const pending = mutation.isPending;
   return (
     <AlertDialog open onOpenChange={(next) => !next && close()}>
       <AlertDialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
